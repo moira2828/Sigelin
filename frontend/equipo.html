@@ -1,0 +1,259 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <title>Gestión de Equipos - SIGELIN</title>
+  <style>
+    body {
+      margin: 0;
+      font-family: 'Segoe UI', sans-serif;
+      background: linear-gradient(to right, #6a11cb, #2575fc);
+      display: flex;
+      justify-content: center;
+      align-items: flex-start;
+      min-height: 100vh;
+      padding: 40px;
+      color: #333;
+    }
+
+    .container {
+      background: white;
+      padding: 30px;
+      border-radius: 16px;
+      box-shadow: 0 8px 20px rgba(0,0,0,0.2);
+      width: 100%;
+      max-width: 900px;
+    }
+
+    h2 {
+      text-align: center;
+      margin-bottom: 20px;
+      color: #2575fc;
+    }
+
+    .tabs {
+      display: flex;
+      justify-content: center;
+      gap: 20px;
+      margin-bottom: 20px;
+    }
+
+    .tabs button {
+      padding: 10px 20px;
+      border: none;
+      border-radius: 8px;
+      background: #2575fc;
+      color: white;
+      font-weight: bold;
+      cursor: pointer;
+      transition: background 0.3s;
+    }
+
+    .tabs button:hover {
+      background: #1a5edb;
+    }
+
+    .section {
+      display: none;
+    }
+
+    .section.active {
+      display: block;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 20px;
+    }
+
+    table th, table td {
+      border: 1px solid #ddd;
+      padding: 10px;
+      text-align: center;
+    }
+
+    table th {
+      background: #f0f0f0;
+    }
+
+    .delete-btn {
+      background: #e74c3c;
+      color: white;
+      padding: 6px 12px;
+      border: none;
+      border-radius: 6px;
+      cursor: pointer;
+      font-weight: bold;
+    }
+
+    .delete-btn:hover {
+      background: #c0392b;
+    }
+
+    form input,
+    form button {
+      width: 100%;
+      margin: 10px 0;
+      padding: 12px;
+      border: 1px solid #ccc;
+      border-radius: 8px;
+      font-size: 16px;
+    }
+
+    form button {
+      background: #2575fc;
+      color: white;
+      font-weight: bold;
+      border: none;
+      cursor: pointer;
+      transition: background 0.3s;
+    }
+
+    form button:hover {
+      background: #1a5edb;
+    }
+
+    #respuesta {
+      margin-top: 15px;
+      font-weight: bold;
+    }
+
+    .volver {
+      display: inline-block;
+      margin-top: 20px;
+      padding: 10px 20px;
+      background: #6a11cb;
+      color: white;
+      text-decoration: none;
+      border-radius: 8px;
+      font-weight: bold;
+      transition: background 0.3s;
+    }
+
+    .volver:hover {
+      background: #4e0fa6;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h2>Gestión de Equipos</h2>
+
+    <!-- Botones de tabs -->
+    <div class="tabs">
+      <button onclick="mostrarSeccion('lista')">📋 Listar Equipos</button>
+      <button onclick="mostrarSeccion('registro')">➕ Agregar Equipo</button>
+    </div>
+
+    <!-- Sección listado -->
+    <div id="lista" class="section active">
+      <table id="equiposTable">
+        <thead>
+          <tr>
+            <th>ID</th>
+            <th>Código QR</th>
+            <th>Tipo</th>
+            <th>Ubicación</th>
+            <th>Responsable</th>
+            <th>Acciones</th>
+          </tr>
+        </thead>
+        <tbody></tbody>
+      </table>
+    </div>
+
+    <!-- Sección registro -->
+    <div id="registro" class="section">
+      <form id="equipoForm">
+        <input type="text" id="codigoQR" placeholder="Código QR" required />
+        <input type="text" id="tipo" placeholder="Tipo de equipo" required />
+        <input type="number" id="ubicacionId" placeholder="ID de ubicación" required />
+        <input type="number" id="responsableId" placeholder="ID del responsable" required />
+        <button type="submit">Registrar</button>
+      </form>
+      <div id="respuesta"></div>
+    </div>
+
+    <a href="index.html" class="volver">← Volver al menú principal</a>
+  </div>
+
+  <script>
+    function mostrarSeccion(id) {
+      document.querySelectorAll('.section').forEach(sec => sec.classList.remove('active'));
+      document.getElementById(id).classList.add('active');
+    }
+
+    async function cargarEquipos() {
+      try {
+        const res = await fetch('http://127.0.0.1:3000/api/equipos');
+        const equipos = await res.json();
+
+        const tbody = document.querySelector('#equiposTable tbody');
+        tbody.innerHTML = '';
+
+        equipos.forEach(eq => {
+          const fila = document.createElement('tr');
+          fila.innerHTML = `
+            <td>${eq.id}</td>
+            <td>${eq.codigoQR}</td>
+            <td>${eq.tipo}</td>
+            <td>${eq.ubicacionId}</td>
+            <td>${eq.responsableId}</td>
+            <td><button class="delete-btn" onclick="eliminarEquipo(${eq.id})">Eliminar</button></td>
+          `;
+          tbody.appendChild(fila);
+        });
+      } catch (error) {
+        alert('❌ Error al cargar equipos');
+      }
+    }
+
+    async function eliminarEquipo(id) {
+      if (!confirm('¿Seguro que deseas eliminar este equipo?')) return;
+
+      try {
+        const res = await fetch(`http://127.0.0.1:3000/api/equipos/${id}`, {
+          method: 'DELETE'
+        });
+
+        const resultado = await res.json();
+        alert(resultado.mensaje || 'Equipo eliminado');
+        cargarEquipos();
+      } catch (error) {
+        alert('❌ Error al eliminar equipo');
+      }
+    }
+
+    document.getElementById('equipoForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+
+      const datos = {
+        codigoQR: document.getElementById('codigoQR').value,
+        tipo: document.getElementById('tipo').value,
+        ubicacionId: document.getElementById('ubicacionId').value,
+        responsableId: document.getElementById('responsableId').value
+      };
+
+      try {
+        const res = await fetch('http://127.0.0.1:3000/api/equipos', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(datos)
+        });
+
+        const resultado = await res.json();
+        document.getElementById('respuesta').innerText = res.ok
+          ? '✅ Equipo registrado correctamente'
+          : `❌ Error: ${resultado.error}`;
+        cargarEquipos(); // refrescar lista
+      } catch (error) {
+        document.getElementById('respuesta').innerText = '❌ Error de conexión con el servidor';
+      }
+    });
+
+    // Cargar equipos al iniciar
+    cargarEquipos();
+  </script>
+</body>
+</html>

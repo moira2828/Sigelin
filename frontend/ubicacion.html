@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <title>Registro de Ubicación - SIGELIN</title>
+  <style>
+    body {
+      margin: 0;
+      font-family: 'Segoe UI', sans-serif;
+      background: linear-gradient(to right, #6a11cb, #2575fc);
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      height: 100vh;
+      color: #333;
+    }
+
+    .form-container {
+      background: white;
+      padding: 40px;
+      border-radius: 16px;
+      box-shadow: 0 8px 20px rgba(0,0,0,0.2);
+      width: 100%;
+      max-width: 400px;
+      text-align: center;
+    }
+
+    .form-container h2 {
+      margin-bottom: 30px;
+      color: #2575fc;
+    }
+
+    form input,
+    form button {
+      width: 100%;
+      margin: 10px 0;
+      padding: 12px;
+      border: 1px solid #ccc;
+      border-radius: 8px;
+      font-size: 16px;
+    }
+
+    form button {
+      background: #2575fc;
+      color: white;
+      font-weight: bold;
+      border: none;
+      cursor: pointer;
+      transition: background 0.3s;
+    }
+
+    form button:hover {
+      background: #1a5edb;
+    }
+
+    #respuesta {
+      margin-top: 15px;
+      font-weight: bold;
+    }
+
+    .volver {
+      margin-top: 25px;
+      display: inline-block;
+      padding: 10px 20px;
+      background: #6a11cb;
+      color: white;
+      text-decoration: none;
+      border-radius: 8px;
+      font-weight: bold;
+      transition: background 0.3s;
+    }
+
+    .volver:hover {
+      background: #4e0fa6;
+    }
+  </style>
+</head>
+<body>
+  <div class="form-container">
+    <h2>Registrar nueva ubicación</h2>
+    <form id="ubicacionForm">
+      <input type="text" id="laboratorio" placeholder="Laboratorio" required />
+      <input type="text" id="piso" placeholder="Piso" required />
+      <input type="text" id="sala" placeholder="Sala" required />
+      <input type="text" id="puesto" placeholder="Puesto (opcional)" />
+      <button type="submit">Registrar</button>
+    </form>
+    <div id="respuesta"></div>
+    <a href="index.html" class="volver">← Volver al menú principal</a>
+  </div>
+
+  <script>
+    document.getElementById('ubicacionForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+
+      const datos = {
+        laboratorio: document.getElementById('laboratorio').value,
+        piso: document.getElementById('piso').value,
+        sala: document.getElementById('sala').value,
+        puesto: document.getElementById('puesto').value || null
+      };
+
+      try {
+        const res = await fetch('http://127.0.0.1:3000/api/ubicaciones', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(datos)
+        });
+
+        const resultado = await res.json();
+        document.getElementById('respuesta').innerText = res.ok
+          ? '✅ Ubicación registrada correctamente'
+          : `❌ Error: ${resultado.error}`;
+      } catch (error) {
+        document.getElementById('respuesta').innerText = '❌ Error de conexión con el servidor';
+      }
+    });
+  </script>
+</body>
+</html>

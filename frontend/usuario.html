@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <title>Registro de Usuario - SIGELIN</title>
+  <style>
+    body {
+      margin: 0;
+      font-family: 'Segoe UI', sans-serif;
+      background: linear-gradient(to right, #6a11cb, #2575fc);
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      height: 100vh;
+      color: #333;
+    }
+
+    .form-container {
+      background: white;
+      padding: 40px;
+      border-radius: 16px;
+      box-shadow: 0 8px 20px rgba(0,0,0,0.2);
+      width: 100%;
+      max-width: 400px;
+    }
+
+    .form-container h2 {
+      text-align: center;
+      margin-bottom: 30px;
+      color: #2575fc;
+    }
+
+    form input,
+    form select,
+    form button {
+      width: 100%;
+      margin: 10px 0;
+      padding: 12px;
+      border: 1px solid #ccc;
+      border-radius: 8px;
+      font-size: 16px;
+    }
+
+    form button {
+      background: #2575fc;
+      color: white;
+      font-weight: bold;
+      border: none;
+      cursor: pointer;
+      transition: background 0.3s;
+    }
+
+    form button:hover {
+      background: #1a5edb;
+    }
+
+    #respuesta {
+      margin-top: 15px;
+      text-align: center;
+      font-weight: bold;
+    }
+  </style>
+</head>
+<body>
+  <div class="form-container">
+    <h2>Registrar nuevo usuario</h2>
+    <form id="usuarioForm">
+      <input type="text" id="nombre" placeholder="Nombre" required />
+      <input type="email" id="correo" placeholder="Correo electrónico" required />
+      <input type="password" id="contraseña" placeholder="Contraseña" required />
+      <select id="rol" required>
+        <option value="">Selecciona rol</option>
+        <option value="adminTI">Administrador TI</option>
+        <option value="coordinador">Coordinador</option>
+        <option value="tecnico">Técnico</option>
+      </select>
+      <button type="submit">Registrar</button>
+    </form>
+    <div id="respuesta"></div>
+  </div>
+
+  <script>
+    document.getElementById('usuarioForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+
+      const datos = {
+        nombre: document.getElementById('nombre').value,
+        correo: document.getElementById('correo').value,
+        contraseña: document.getElementById('contraseña').value,
+        rol: document.getElementById('rol').value
+      };
+
+      try {
+        const res = await fetch('http://127.0.0.1:3000/api/usuarios', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(datos)
+        });
+
+        const resultado = await res.json();
+        document.getElementById('respuesta').innerText = res.ok
+          ? '✅ Usuario registrado correctamente'
+          : `❌ Error: ${resultado.error}`;
+      } catch (error) {
+        document.getElementById('respuesta').innerText = '❌ Error de conexión con el servidor';
+      }
+    });
+  </script>
+</body>
+</html>
